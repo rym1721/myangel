@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>пубертат</title>
+<style>
+  /* ========= Настройки цветов ========= */
+  :root{
+    --bg: #0b0b0b;
+    --panel: #111111;
+    --accent: #ffffffea; /* оранжевый акцент */
+    --muted: #bdbdbd;
+    --glass: rgba(0, 0, 0, 0.918);
+    --frame: rgba(238, 99, 18, 0.06);
+  }
+
+  /* ========= Сброс и базовая типографика ========= */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(ellipse at center, rgba(233, 233, 233, 0.849) 0%, rgb(65, 65, 65) 40%), var(--bg);
+    color: var(--muted);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:40px;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    gap:20px;
+  }
+
+  /* ========= Контейнер сайта (карта) ========= */
+  .stage{
+    width:980px;
+    max-width:96vw;
+    background: linear-gradient(180deg, rgba(236, 65, 13, 0.02), rgba(0,0,0,0.2));
+    border-radius:18px;
+    padding:24px;
+    box-shadow: 0 20px 60px rgba(255, 255, 255, 0.8), inset 0 0 0 6px var(--frame);
+    position:relative;
+    overflow:hidden;
+    border: 6px dotted rgb(88, 83, 83);
+  }
+
+  /* Полосы по краю (точки как на фото) */
+  .stage:before, .stage:after{
+    content:'';
+    position:absolute;
+    left:0; right:0;
+    height:12px;
+    pointer-events:none;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0 12px, transparent 12px 24px);
+  }
+  .stage:before{top:0}
+  .stage:after{bottom:0}
+
+  /* ========= Верх — ряд фото ======== */
+.top-row{
+  display:flex;
+  gap:14px;
+  margin-bottom:18px;
+  overflow-x:auto;        /* ← важно */
+  scrollbar-width:none;   /* Firefox */
+}
+
+.top-row::-webkit-scrollbar{
+  display:none;           /* Chrome / Safari */
+}
+
+.thumb{
+  width:110px;
+  aspect-ratio: 1 / 1;    /* ← квадрат ВСЕГДА */
+  flex-shrink:0;          /* ← не сжимаются */
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.thumb img{
+  width:100%;
+  height:100%;
+  object-fit:cover; /* ← уже есть, и это хорошо */
+  display:block;
+}
+
+
+  /* ========= Левая колонка (прокручиваемое поздравление) ======== */
+  .layout{
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:18px;
+    align-items:start;
+  }
+
+  .left-col{
+    min-height:380px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), rgba(0,0,0,0.25));
+    border-radius:12px;
+    padding:14px;
+    border:4px solid rgba(255,255,255,0.02);
+    position:relative;
+  }
+
+  /* Поздравление с прокруткой */
+  .greeting{
+    height:320px;
+    overflow:auto;
+    padding:12px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(255,255,255,0.01));
+    border-radius:8px;
+    color:#e9e9e9;
+    line-height:1.5;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.02);
+  }
+  .greeting h2{
+    margin:0 0 8px 0;
+    font-size:20px;
+    color:var(--accent);
+    letter-spacing:1px;
+  }
+  .greeting p{margin:0 0 12px 0; font-size:15px; white-space:pre-wrap;}
+
+  /* Стили полосы прокрутки (Webkit) */
+  .greeting::-webkit-scrollbar { width:10px; }
+  .greeting::-webkit-scrollbar-track { background: transparent; }
+  .greeting::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#ffffff,#111); border-radius:10px; border:2px solid rgba(255,255,255,0.02); }
+
+  /* Маленькая табличка имени (нижняя часть слева) */
+  .left-footer{
+    margin-top:10px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px;
+  }
+  .name-badge{
+    background:var(--glass);
+    padding:8px 12px;
+    border-radius:8px;
+    border:1px solid rgb(155, 145, 155);
+    color:#fff;
+    font-weight:700;
+    letter-spacing:2px;
+  }
+
+  /* ========= Правая колонка (музыка + поздравление) ======== */
+  .right-col{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    align-items:stretch;
+  }
+
+  /* Музыкальная карточка */
+  .music-card{
+    background: linear-gradient(180deg, rgba(211, 78, 25, 0.02), rgba(0,0,0,0.25));
+    padding:16px;
+    border-radius:12px;
+    border: 3px solid rgba(255,255,255,0.03);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    align-items:stretch;
+    width:100%;
+  }
+
+  .track-title{
+    font-weight:700;
+    color:#fff;
+    font-size:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+  }
+  .track-sub{ font-size:13px; color:var(--muted); opacity:0.9; }
+
+  .progress{
+    height:8px;
+    background:rgba(255,255,255,0.04);
+    border-radius:8px;
+    position:relative;
+    cursor:pointer;
+  }
+  .progress .bar{
+    height:100%;
+    width:0%;
+    background: linear-gradient(90deg, var(--accent), #ffffff);
+    border-radius:8px;
+  }
+  .time-row{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+
+  .controls{
+    display:flex; justify-content:center; align-items:center; gap:18px; margin-top:6px;
+  }
+
+  .btn{
+    width:52px; height:52px;
+    border-radius:50%;
+    background:linear-gradient(180deg, rgba(218, 102, 35, 0.02), rgba(0,0,0,0.3));
+    border:2px solid rgba(94, 94, 94, 0.979);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    transition: transform .12s ease;
+  }
+  .btn:active{ transform: scale(.97); }
+
+  .btn svg{ width:22px; height:22px; fill:var(--muted); }
+
+  /* HAPPY BIRTHDAY карточка */
+  .hb-card{
+    background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(255,255,255,0.02));
+    padding:18px;
+    border-radius:10px;
+    text-align:center;
+    border: 2px dashed rgb(85, 85, 85);
+  }
+  .hb-card h1{
+    margin:0;
+    font-size:26px;
+    color:#fff;
+    letter-spacing:2px;
+  }
+  .hb-card p{
+    margin:10px 0 0 0;
+    color:var(--muted);
+    font-size:15px;
+  }
+
+  /* ========= Тыква в правом верхнем углу ========= */
+  .pumpkin{
+    position:absolute;
+    top:-20px;
+    right:5px;
+    width:100px;
+    height:120px;
+    opacity:0.95;
+    transform: translate(12px,-12px) rotate(-6deg);
+    filter: drop-shadow(0 12px 30px rgba(0,0,0,0.8));
+  }
+  .pumpkin img{ width:100%; height:100%; object-fit:contain; display:block; border-radius:8px; }
+
+  /* ========= Адаптив ========= */
+@media (max-width:600px){
+
+  body{
+    padding:14px;
+    align-items:flex-start;
+  }
+
+  .stage{
+    padding:16px;
+  }
+
+  .layout{
+    grid-template-columns: 1fr;
+  }
+
+  .right-col{
+    margin-top:20px;
+  }
+
+  .music-card,
+  .hb-card{
+    opacity:0.95;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- ====== Тыква в правом верхнем углу (поменяй src на свой pumpkin.png) ====== -->
+  <div class="pumpkin" aria-hidden="true">
+    <!-- подложка/рамка для "отдалённой" тыквы -->
+    <img src="ангел.png" alt="pumpkin" />
+  </div>
+
+  <!-- ====== Верх: 4 фотографии ====== -->
+  <div class="top-row" aria-hidden="false">
+    <!-- Замените файлы photo1.jpg..photo4.jpg на ваши -->
+    <div class="thumb"><img src="1.jpg" alt="photo 1"></div>
+    <div class="thumb"><img src="2.jpg" alt="photo 2"></div>
+    <div class="thumb"><img src="3.jpg" alt="photo 3"></div>
+    <div class="thumb"><img src="4.jpg" alt="photo 4"></div>
+  </div>
+
+  <div class="layout">
+    <!-- ЛЕВАЯ КОЛОНКА -->
+    <div class="left-col">
+      <div class="greeting" id="greeting">
+        <h2>ПОЗДРАВЛЕНИЕ</h2>
+        <!-- Текст можно редактировать — сохраняй переносы и форматирование -->
+        <p>
+Привет риша!!!! 
+
+Поздравляю тебя с днём рождения!! 
+
+Прежде всего хочу пожелать здоровья тебе и твоему котику.
+Никогда не болей и живи счастливо.
+
+Хочу пожелать тебе хорошей и достойной жизни. Ты очень целеустремлённая, и я знаю, что ты многого добьёшься.
+В жизни бывают разочарования и невзгоды, но ты справишься!
+Говорю как бабка какая-то 
+
+Ты правда очень хороший человек. У тебя доброе сердце и отличное чувство юмора - это самое главное.
+
+Не знаю, состоишь ли ты сейчас в отношениях, но очень хочу пожелать тебе любви.
+Я тебя люблю 🫰🏻🫰🏻🫰🏻
+
+Надеюсь, пубертат не закончился, потому что без него ты не ты 
+
+Желаю тебе чудесно провести этот день!!
+                         люблю целую♡
+        </p>
+      </div>
+
+      <div class="left-footer">
+        <div class="name-badge">ЛЮБЛЮ</div>
+        <div style="color:var(--muted); font-size:13px;">age 16 · her</div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА -->
+    <div class="right-col">
+
+      <!-- МУЗЫКАЛЬНЫЙ КАРТОЧКА -->
+      <div class="music-card">
+        <div class="track-title">
+          <div>
+            <div style="font-size:14px; color:#fff;">Happy birthday</div>
+            <div class="track-sub">Happy metal birthday</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button id="likeBtn" class="btn" title="Like (placeholder)"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.5-10.5-8.25C-1.5 8.25 3 4 7.5 5.25 9.75 6 11 8 12 9.75 13 8 14.25 6 16.5 5.25 21 4 25.5 8.25 22.5 12.75 19.5 16.5 12 21 12 21z"/></svg></button>
+          </div>
+        </div>
+
+        <!-- Универсальный аудиоплеер: замените src в теге audio на вашу music.mp3 -->
+        <audio id="audio" src="happy-metal-birthday--heppi-bezdey (2).mp3" preload="metadata"></audio>
+
+        <div class="progress" id="progress">
+          <div class="bar" id="progressBar"></div>
+        </div>
+        <div class="time-row">
+          <div id="currentTime">0:00</div>
+          <div id="duration">0:00</div>
+        </div>
+
+        <div class="controls">
+          <button id="prev" class="btn" title="Prev"><svg viewBox="0 0 24 24"><path d="M6 6v12l10-6z"/></svg></button>
+          <button id="play" class="btn" title="Play/Pause"><svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+          <button id="next" class="btn" title="Next"><svg viewBox="0 0 24 24"><path d="M6 6v12l10-6z"/></svg></button>
+        </div>
+      </div>
+
+      <!-- HAPPY BIRTHDAY -->
+      <div class="hb-card">
+        <h1>HAPPY BIRTHDAY</h1>
+        <p>не ссы кипятом</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/*
+  Скрипт музыкального плеера.
+  Поместите рядом файл music.mp3 (или поменяйте src у <audio id="audio">).
+  Функции: play/pause, прогресс-бар с кликом/перетаскиванием, отображение времени.
+*/
+
+const audio = document.getElementById('audio');
+const playBtn = document.getElementById('play');
+const playIcon = document.getElementById('playIcon');
+const progress = document.getElementById('progress');
+const progressBar = document.getElementById('progressBar');
+const currentTimeEl = document.getElementById('currentTime');
+const durationEl = document.getElementById('duration');
+
+// Helper: формат времени (секунды -> M:SS)
+function formatTime(s){
+  if (isNaN(s)) return '0:00';
+  const min = Math.floor(s/60);
+  const sec = Math.floor(s%60).toString().padStart(2,'0');
+  return min + ':' + sec;
+}
+
+// Когда загрузится метадата — поставим длительность
+audio.addEventListener('loadedmetadata', () => {
+  durationEl.textContent = formatTime(audio.duration);
+});
+
+// Обновляем прогресс в реальном времени
+audio.addEventListener('timeupdate', () => {
+  const pct = (audio.currentTime / audio.duration) * 100 || 0;
+  progressBar.style.width = pct + '%';
+  currentTimeEl.textContent = formatTime(audio.currentTime);
+});
+
+// Play / pause toggle
+playBtn.addEventListener('click', () => {
+  if (audio.paused) { audio.play(); setPlayIcon(true); }
+  else { audio.pause(); setPlayIcon(false); }
+});
+
+function setPlayIcon(isPlaying){
+  if (isPlaying){
+    // заменить иконку на Pause
+    playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+  } else {
+    // Play icon
+    playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+  }
+}
+
+// Клик по прогресс-бару — перемотка
+progress.addEventListener('click', (e) => {
+  const rect = progress.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const pct = x / rect.width;
+  audio.currentTime = pct * audio.duration;
+});
+
+// Простая реализация prev/next — здесь заглушки (можно расширить на плейлист)
+document.getElementById('prev').addEventListener('click', () => {
+  // перемотать в начало
+  audio.currentTime = 0;
+});
+document.getElementById('next').addEventListener('click', () => {
+  // если осталось немного, завершить; иначе перемотать вперед на 10 сек
+  audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10);
+});
+
+// При окончании — вернуть иконку
+audio.addEventListener('ended', () => setPlayIcon(false));
+
+// Инициализация: если браузер автозапретил play — иконка покажет play
+setPlayIcon(false);
+
+/* ======= Подсказки по замене файлов =======
+ - Поменяй photo1.jpg...photo4.jpg на свои изображения (желательно одинакового соотношения).
+ - Поменяй music.mp3 на свой mp3-файл (или укажи путь).
+ - Поменяй pumpkin.png на изображение тыквы (чёрная/оранжевая по вкусу).
+============================================*/
+</script>
+
+</body>
+
+</html>
